@@ -3,7 +3,7 @@ import { ArrowUp, ArrowUpRight, MapPin } from 'lucide-react'
 import { Header, Hero, Scene } from './Cover'
 import { Amenities, FAQ, Gallery, Rooms, Testimonials } from './Stay'
 import { Reservation } from './Reservation'
-import { Brand, LanguageContext, Reveal, RiverMark, WhatsAppLink, useLanguage } from './ui'
+import { Brand, LanguageContext, Reveal, WhatsAppLink, useLanguage } from './ui'
 import { hotel, moreLinks, navigation, pageLink, scenes, type Currency, type Language, type Room } from './hotel'
 
 function Restaurant() {
@@ -72,7 +72,15 @@ function Invitation() {
     <section className="invitation relative isolate text-center" aria-labelledby="invitation-title">
       <img className="absolute inset-0 -z-10 size-full object-cover" src="/images/palmas.webp" alt="" loading="lazy" width="1920" height="790" />
       <Reveal className="page-width flex flex-col items-center">
-        <RiverMark />
+        <img
+          className="invitation-logo"
+          src="/logo-192.png"
+          srcSet="/logo-96.png 1x, /logo-192.png 2x"
+          width="192"
+          height="192"
+          alt=""
+          loading="lazy"
+        />
         <h2 id="invitation-title">{es ? <>¿Nos vemos en <em>León?</em></> : <>See you in <em>León?</em></>}</h2>
         <p>{es ? 'Escríbenos para confirmar tus fechas y apartar tu habitación.' : 'Message us to confirm your dates and reserve your room.'}</p>
         <WhatsAppLink />

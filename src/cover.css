@@ -98,7 +98,6 @@
   box-shadow: 0 1px 0 #142e2514;
 }
 .is-scrolled .header-inner { height: var(--header-compact); border-color: transparent; }
-.is-scrolled .brand svg, .menu-dialog .brand svg { color: var(--color-brass); }
 .is-scrolled .nav-reserve { background: var(--color-forest); color: var(--color-cream); border-color: transparent; }
 .is-scrolled .desktop-nav .nav-link::after { background: var(--color-brass); }
 
@@ -221,7 +220,7 @@
   .nav-reserve { padding-inline: .75rem; }
 }
 @media (max-width: 22rem) {
-  .header-inner .brand { gap: .3rem; font-size: 1.65rem; }
+  .header-inner .brand-logo { width: 2.5rem; }
   .nav-reserve { padding-inline: .6rem; }
 }
 @media (min-width: 40rem) {

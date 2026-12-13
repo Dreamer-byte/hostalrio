@@ -170,14 +170,15 @@
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
+    flex: none;
     min-height: 2.75rem;
-    font: 600 1.9rem/1 var(--font-display);
-    letter-spacing: -.05em;
-    white-space: nowrap;
   }
-  .brand svg { width: 1.23em; color: var(--color-gold); }
-  .brand span { padding-bottom: .08em; }
+  .brand-logo {
+    display: block;
+    width: clamp(2.75rem, 4vw, 3.5rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
   .slide-count {
     display: flex;
     align-items: center;
@@ -209,7 +210,7 @@
   }
   .skip-link:focus { transform: none; }
   @media (min-width: 40rem) {
-    .brand { font-size: 2.5rem; gap: .625rem; }
+    .brand-logo { width: 3.25rem; }
     .button { min-height: 3.625rem; font-size: 1rem; padding: 1rem 1.75rem; }
     .circle-button { width: 3.125rem; height: 3.125rem; }
     .eyebrow { font-size: .8125rem; }

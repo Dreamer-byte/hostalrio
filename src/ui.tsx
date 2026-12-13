@@ -7,22 +7,18 @@ import { hotel, inquiry, pageLink, whatsapp, type Language } from './hotel'
 export const LanguageContext = createContext<Language>('es')
 export const useLanguage = () => useContext(LanguageContext)
 
-export function RiverMark() {
-  return (
-    <svg viewBox="0 0 60 50" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <path d="M16 29a14 14 0 0 1 28 0" />
-      <path d="M30 2v7M21.5 5l1.7 5M13 8.7l4.1 5.2M7.4 16.4l4.7 2.8M3.4 25.6l6.6 1M38.5 5l-1.7 5M47 8.7l-4.1 5.2M52.6 16.4l-4.7 2.8M56.6 25.6l-6.6 1" />
-      <path d="M2 34.5Q14 29 30 34.2T58 34M6 40.5Q16 36 30 40.5T54 40.5M14 46q5-2 16 .4t16-.1" />
-    </svg>
-  )
-}
-
 export function Brand({ onClick }: { onClick?: () => void }) {
   const lang = useLanguage()
   return (
     <a href={pageLink(lang, 'inicio')} className="brand" aria-label={hotel.name} onClick={onClick}>
-      <RiverMark />
-      <span>El Río</span>
+      <img
+        className="brand-logo"
+        src="/logo-192.png"
+        srcSet="/logo-96.png 1x, /logo-192.png 2x"
+        width="192"
+        height="192"
+        alt=""
+      />
     </a>
   )
 }

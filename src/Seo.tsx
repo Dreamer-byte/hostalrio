@@ -39,6 +39,7 @@ export function Seo({ language, origin }: { language: Language; origin: string }
         '@id': entity,
         url: home,
         name: hotel.name,
+        logo: `${home}logo-512.png`,
         alternateName: ['Hostal El Rio', 'Hostal y Restaurante El Rio'],
         description,
         image: ['patio', 'piscina', 'doble', 'familiar', 'plato'].map((name) => `${home}images/${name}.webp`),
