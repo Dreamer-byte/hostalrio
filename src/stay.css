@@ -140,8 +140,8 @@
 .answer p { color: var(--color-muted); padding: 0 1.5rem 1.65rem 0; line-height: 1.65; text-wrap: pretty; }
 
 .invitation { padding-block: clamp(5rem, 7vw, 8.25rem); color: var(--color-cream); background: var(--color-ink); }
-.invitation img { opacity: .68; }
-.invitation .page-width > svg { color: var(--color-gold); margin-bottom: 1.5rem; width: 3.75rem; }
+.invitation > img { opacity: .68; }
+.invitation-logo { width: 4.5rem; height: auto; aspect-ratio: 1; margin-bottom: 1.5rem; }
 .invitation h2 { font-size: clamp(3rem, 5.6vw, 6rem); }
 .invitation p { margin: 1rem 0 1.875rem; text-wrap: balance; font-size: clamp(1rem, 1.28vw, 1.1875rem); }
 .footer { background: #112c23; color: var(--color-cream); }
