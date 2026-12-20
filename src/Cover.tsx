@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Check, ChevronDown, Globe, Menu } from 'lucide-react'
-import { moreLinks, navigation, pageLink } from './hotel'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Globe, Menu, Pause, Play } from 'lucide-react'
+import { curatedPhotos, moreLinks, navigation, pageLink } from './hotel'
 import { Brand, Dialog, WhatsAppLink, useLanguage } from './ui'
+import { advanceCarouselIndex, shouldAutoplay } from './carousel'
+
+const heroPhotos = ['el-rio-pool-01', 'el-rio-garden-01', 'el-rio-room-general-01', 'el-rio-food-01']
+  .map((id) => curatedPhotos.find((photo) => photo.id === id && photo.approved))
+  .filter((photo) => photo !== undefined)
 
 function LanguagePicker({ section }: { section: string }) {
   const lang = useLanguage()
@@ -155,36 +160,92 @@ export function Header({ reserve }: { reserve: () => void }) {
 export function Hero() {
   const lang = useLanguage()
   const es = lang === 'es'
-  const pool = {
-    image: '/images/pool/el-rio-pool-01',
-    alt: es ? 'Piscina cubierta con mural en El Río' : 'Covered pool with mural at El Río',
+  const section = useRef<HTMLElement>(null)
+  const [index, setIndex] = useState(0)
+  const [previousIndex, setPreviousIndex] = useState<number | null>(null)
+  const [visible, setVisible] = useState(true)
+  const [pageVisible, setPageVisible] = useState(true)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const autoplay = shouldAutoplay(heroPhotos.length, visible, pageVisible, paused, reducedMotion)
+
+  useEffect(() => {
+    const element = section.current
+    if (!element || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .2 })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const updateVisibility = () => setPageVisible(document.visibilityState === 'visible')
+    updateVisibility()
+    document.addEventListener('visibilitychange', updateVisibility)
+    return () => document.removeEventListener('visibilitychange', updateVisibility)
+  }, [])
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (previousIndex === null) return
+    const timer = window.setTimeout(() => setPreviousIndex(null), 760)
+    return () => window.clearTimeout(timer)
+  }, [previousIndex])
+
+  useEffect(() => {
+    if (!autoplay) return
+    const timer = window.setTimeout(() => {
+      setPreviousIndex(index)
+      setIndex((currentIndex) => advanceCarouselIndex(currentIndex, 1, heroPhotos.length))
+    }, 4500)
+    return () => window.clearTimeout(timer)
+  }, [autoplay, index])
+
+  function step(direction: number) {
+    if (heroPhotos.length < 2) return
+    setPreviousIndex(index)
+    setIndex((currentIndex) => advanceCarouselIndex(currentIndex, direction, heroPhotos.length))
   }
 
   return (
-    <section id="inicio" className="hero" aria-labelledby="hero-title">
+    <section id="inicio" className="hero" aria-labelledby="hero-title" ref={section}>
       <div className="cover-art" aria-hidden="true">
-        <img
-          src={`${pool.image}-1600.webp`}
-          srcSet={`${pool.image}-480.webp 480w, ${pool.image}-960.webp 960w, ${pool.image}-1600.webp 1600w`}
-          sizes="100vw"
-          width="1600"
-          height="1200"
-          fetchPriority="high"
-          decoding="async"
-          alt=""
-        />
+        {heroPhotos.map((photo, photoIndex) => {
+          if (photoIndex !== index && photoIndex !== previousIndex) return null
+          const largest = photo.sources[photo.sources.length - 1]
+          return (
+            <img
+              key={photo.id}
+              className={`cover-slide ${photoIndex === previousIndex ? 'is-leaving' : photoIndex === index && previousIndex !== null ? 'is-incoming' : 'is-current'}`}
+              src={largest.src}
+              srcSet={photo.sources.map((source) => `${source.src} ${source.width}w`).join(', ')}
+              sizes="100vw"
+              width={largest.width}
+              height={largest.height}
+              fetchPriority={photoIndex === 0 ? 'high' : undefined}
+              decoding="async"
+              alt=""
+            />
+          )
+        })}
       </div>
       <div className="page-width hero-layout">
         <div className="hero-copy">
           <p className="eyebrow enter">{es ? 'Hostal en León, Nicaragua' : 'Hostel in León, Nicaragua'}</p>
           <h1 id="hero-title">
-            <span className="enter">{es ? 'Un lugar para bajar' : 'A place to'}</span>{' '}
-            <em className="enter">{es ? 'el ritmo.' : 'slow down.'}</em>
+            <span className="hero-brand-title enter">Hostal El Río</span>
+            <span className="hero-tagline enter">{es ? 'Un lugar para bajar el ritmo.' : 'A place to slow down.'}</span>
           </h1>
           <p className="hero-description enter">
             {es
-              ? 'Descubre El Río: habitaciones privadas y compartidas, piscina, jardín y comida para disfrutar a tu ritmo.'
-              : 'Discover El Río: private and shared rooms, a pool, garden and food to enjoy at your own pace.'}
+              ? 'Habitaciones privadas y compartidas, piscina, jardín y comida en León.'
+              : 'Private and shared rooms, a pool, garden and food in León.'}
           </p>
           <div className="hero-actions enter flex">
             <a className="button button-gold" href={pageLink(lang, 'reserva')}>
@@ -195,6 +256,22 @@ export function Hero() {
             </a>
           </div>
         </div>
+        {heroPhotos.length > 1 && (
+          <div className="hero-carousel-controls" role="group" aria-label={es ? 'Fotos de portada' : 'Cover photos'}>
+            <span className="hero-slide-count" aria-label={es ? `Foto ${index + 1} de ${heroPhotos.length}` : `Photo ${index + 1} of ${heroPhotos.length}`}>
+              {String(index + 1).padStart(2, '0')} <span>/ {String(heroPhotos.length).padStart(2, '0')}</span>
+            </span>
+            <button className="hero-slide-button" type="button" aria-label={es ? 'Foto anterior' : 'Previous photo'} onClick={() => step(-1)}>
+              <ArrowLeft size={18} />
+            </button>
+            <button className="hero-slide-button" type="button" aria-label={es ? 'Foto siguiente' : 'Next photo'} onClick={() => step(1)}>
+              <ArrowRight size={18} />
+            </button>
+            <button className="hero-slide-button hero-pause-button" type="button" aria-pressed={paused} onClick={() => setPaused((value) => !value)} aria-label={paused ? (es ? 'Reanudar carrusel' : 'Resume carousel') : (es ? 'Pausar carrusel' : 'Pause carousel')}>
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

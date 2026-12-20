@@ -20,6 +20,10 @@ export function Brand({ onClick }: { onClick?: () => void }) {
         height="192"
         alt=""
       />
+      <span className="brand-lockup" aria-hidden="true">
+        <span className="brand-name">Hostal El Río</span>
+        <span className="brand-location">León, Nicaragua</span>
+      </span>
     </a>
   )
 }

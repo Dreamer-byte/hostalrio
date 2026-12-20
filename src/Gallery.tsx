@@ -108,7 +108,7 @@ export function GallerySection({ filter, onFilterChange }: {
 
   useEffect(() => {
     if (!canAutoplay) return
-    const timer = window.setInterval(() => slider.step(1), 7000)
+    const timer = window.setInterval(() => slider.step(1), 4500)
     return () => window.clearInterval(timer)
   }, [canAutoplay, slider.step])
 
