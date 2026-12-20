@@ -1,0 +1,30 @@
+.booking-bar { padding-block: clamp(1.5rem, 3vw, 2.5rem); background: var(--color-cream); scroll-margin-top: var(--header-compact); }
+.booking-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
+.booking-heading .eyebrow { font-size: .68rem; }
+.booking-heading h2 { margin-top: .25rem; font-size: clamp(1.8rem, 3vw, 2.5rem); }
+.booking-selected { color: var(--color-muted); font-size: .9rem; }
+.booking-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; align-items: end; }
+.booking-form .field { display: grid; min-width: 0; gap: .35rem; color: var(--color-ink); font-size: .84rem; font-weight: 600; }
+.booking-form input, .booking-form select { width: 100%; min-width: 0; min-height: 3rem; border: 1px solid #28594355; border-radius: .3rem; padding: .7rem .75rem; color: var(--color-ink); background: var(--color-white); font: inherit; font-weight: 450; }
+.booking-form input:focus-visible, .booking-form select:focus-visible { outline: 3px solid var(--color-rio-blue); outline-offset: 2px; }
+.booking-date-wrap { position: relative; display: block; }
+.date-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding-inline: .75rem; color: var(--color-muted); font-weight: 450; pointer-events: none; }
+.booking-form input[aria-invalid="true"] { border-color: #b00020; }
+.field-error { color: #8b0018; font-size: .8rem; font-weight: 500; }
+.booking-error-summary { grid-column: 1 / -1; padding: .75rem; color: #fff; background: #8b0018; }
+.guest-field > span:first-child { color: var(--color-ink); font-size: .84rem; font-weight: 600; }
+.guest-picker { display: flex; min-height: 3rem; align-items: center; justify-content: space-between; gap: .5rem; padding-inline: .5rem; border: 1px solid #28594355; background: var(--color-white); }
+.guest-picker .circle-button { width: 2.75rem; height: 2.75rem; border-color: #28594355; }
+.guest-picker output { min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.booking-submit { grid-column: 1 / -1; width: 100%; min-height: 3rem; }
+.booking-note { margin-top: .75rem; color: var(--color-muted); font-size: .82rem; }
+
+@media (min-width: 48rem) {
+  .booking-form { grid-template-columns: 1.05fr 1fr 1fr .8fr 1.25fr; gap: .75rem; }
+  .booking-submit { grid-column: auto; }
+}
+
+@media (max-width: 25rem) {
+  .booking-form { grid-template-columns: 1fr; }
+  .booking-submit { grid-column: auto; }
+}

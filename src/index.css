@@ -2,6 +2,7 @@
 @import "./cover.css";
 @import "./stay.css";
 @import "./dialogs.css";
+@import "./booking.css";
 
 @font-face {
   font-family: "DM Sans";
@@ -28,15 +29,20 @@
 @theme {
   --font-sans: "DM Sans", Arial, sans-serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --color-forest: #183e32;
-  --color-ink: #142e25;
-  --color-cream: #fcfaf4;
-  --color-paper: #faf9f3;
-  --color-moss: #edf0e6;
-  --color-muted: #526158;
-  --color-gold: #f6d291;
-  --color-brass: #81602e;
-  --color-line: #183e3233;
+  --color-rio-blue: #5e73b5;
+  --color-sun-yellow: #cfaa40;
+  --color-forest: #285943;
+  --color-cream: #f3f0e5;
+  --color-white: #ffffff;
+  --color-ink: #131313;
+  --color-muted: #526057;
+  --color-tropical-teal: #238b83;
+  --color-moss: #a8bfa0;
+  --color-water-blue: #b9dde0;
+  --color-paper: var(--color-white);
+  --color-gold: var(--color-sun-yellow);
+  --color-brass: var(--color-forest);
+  --color-line: #28594333;
   --ease-out-silk: cubic-bezier(.2, .68, .28, 1);
 }
 
@@ -70,7 +76,7 @@
   a, button { -webkit-tap-highlight-color: transparent; }
   svg { flex-shrink: 0; }
   .lucide { stroke-width: 1.7; }
-  :focus-visible { outline: 3px solid #b87632; outline-offset: 5px; }
+  :focus-visible { outline: 3px solid var(--color-rio-blue); outline-offset: 4px; }
   :is(.hero, .restaurant, .invitation, .footer, .site-header:not(.is-scrolled), .gallery-dialog) :focus-visible {
     outline-color: var(--color-gold);
   }
@@ -80,7 +86,7 @@
 
   h1, h2 { font-family: var(--font-display); font-weight: 500; }
   h2 {
-    font-size: clamp(2.85rem, 5.1vw, 5.5rem);
+    font-size: clamp(2rem, 5.1vw, 3.75rem);
     line-height: 1.02;
     letter-spacing: -.048em;
     text-wrap: balance;
@@ -153,11 +159,11 @@
   .circle-button {
     width: 2.875rem;
     height: 2.875rem;
-    border-color: #183e3259;
+    border-color: #28594359;
     flex: none;
   }
   .circle-button:disabled { opacity: .35; }
-  .button-gold { color: #172a20; background: var(--color-gold); }
+  .button-gold { color: var(--color-ink); background: var(--color-gold); }
   .button-glass {
     color: var(--color-cream);
     border-color: #fff9;
@@ -165,7 +171,7 @@
     backdrop-filter: blur(8px);
   }
   .button-forest { background: var(--color-forest); color: var(--color-cream); }
-  .button-outline { border-color: #183e3299; color: var(--color-forest); }
+  .button-outline { border-color: #28594399; color: var(--color-forest); }
   .button .lucide, .circle-button .lucide { transition: transform .25s var(--ease-out-silk); }
   .brand {
     display: inline-flex;
@@ -218,8 +224,8 @@
   }
   @media (hover: hover) {
     .button:not(:disabled):hover { transform: translateY(-2px); }
-    .button-gold:hover { background: #ffe0a8; box-shadow: 0 6px 24px #0c190d26; }
-    .button-forest:hover { background: #235640; }
+    .button-gold:hover { background: #d8b852; box-shadow: 0 6px 24px #13131326; }
+    .button-forest:hover { background: #214a35; }
     .button-glass:hover { background: #fff2; border-color: #fff; }
     .button-outline:hover, .circle-button:not(:disabled):hover { background: var(--color-forest); color: var(--color-cream); }
     .slide-buttons .circle-button:first-child:hover svg { transform: translateX(-2px); }
