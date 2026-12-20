@@ -3,9 +3,10 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 import { Seo } from './Seo'
+import { languageFromPath } from './booking'
 
 const root = document.getElementById('root')!
-const language = /^\/en(\/|$)/.test(window.location.pathname) ? 'en' : 'es'
+const language = languageFromPath(window.location.pathname)
 const page = <App language={language} />
 
 if (root.hasChildNodes() && document.documentElement.lang === language) {
@@ -21,7 +22,7 @@ if (root.hasChildNodes() && document.documentElement.lang === language) {
   document.documentElement.lang = language
   // A static host can serve the Spanish fallback for a request to /en without the slash.
   document.head.querySelectorAll([
-    'title', 'meta[name="description"]', 'meta[property^="og:"]', 'meta[name^="twitter:"]',
+    'title', 'meta[name="description"]', 'meta[name="robots"]', 'meta[property^="og:"]', 'meta[name^="twitter:"]',
     'link[rel="canonical"]', 'link[rel="alternate"][hreflang]', '#hostal-schema',
   ].join(',')).forEach((element) => element.remove())
   createRoot(root).render(

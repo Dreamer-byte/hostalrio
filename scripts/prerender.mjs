@@ -1,4 +1,5 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
+import { basename, resolve, sep } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { createServer } from 'vite'
@@ -6,9 +7,12 @@ import { createServer } from 'vite'
 // Run after Vite so the static pages share the exact client bundle and styles.
 const configured = process.env.SITE_URL || process.env.URL || process.env.VERCEL_PROJECT_PRODUCTION_URL
 const origin = configured ? new URL(configured.includes('://') ? configured : `https://${configured}`).origin : ''
+const indexable = process.env.VERCEL_ENV === 'production' || process.env.INDEXABLE_BUILD === 'true'
 const template = await readFile('dist/index.html', 'utf8')
 const seoBlock = /<!-- start:seo -->[\s\S]*?<!-- end:seo -->/
-if (!seoBlock.test(template)) throw new Error('Run npm run build before prerendering.')
+if (!seoBlock.test(template) || !template.includes('<div id="root"></div>')) {
+  throw new Error('The Vite HTML template is missing its SEO markers or React root.')
+}
 
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
@@ -21,12 +25,16 @@ try {
   const { Seo } = await server.ssrLoadModule('/src/Seo.tsx')
   for (const language of ['es', 'en']) {
     const dir = language === 'es' ? 'dist' : 'dist/en'
-    const head = renderToStaticMarkup(createElement(Seo, { language, origin }))
+    const head = renderToStaticMarkup(createElement(Seo, { language, origin, indexable }))
     const page = renderToString(createElement(App, { language }))
+    if (!page.trim()) throw new Error(`The ${language} page rendered no content.`)
     const output = template
       .replace('<html lang="es">', `<html lang="${language}">`)
       .replace(seoBlock, () => head)
       .replace('<div id="root"></div>', () => `<div id="root">${page}</div>`)
+    if (output === template || /<!-- start:seo -->|<!-- end:seo -->|<div id="root"><\/div>/.test(output)) {
+      throw new Error(`The ${language} page was not fully prerendered.`)
+    }
     await mkdir(dir, { recursive: true })
     await writeFile(`${dir}/index.html`, output)
     console.log(`Prerendered ${dir}/index.html`)
@@ -34,6 +42,14 @@ try {
 } finally {
   await server.close()
 }
+
+const distRoot = resolve('dist')
+const sourcePhotoBank = resolve(distRoot, 'imagenes nuevas')
+if (!sourcePhotoBank.startsWith(`${distRoot}${sep}`) || basename(sourcePhotoBank) !== 'imagenes nuevas') {
+  throw new Error('Refusing to remove a path outside the copied F09 photo bank in dist/.')
+}
+await rm(sourcePhotoBank, { recursive: true, force: true })
+console.log('Excluded the original F09 photo bank from dist.')
 
 if (origin) {
   const pages = [`${origin}/`, `${origin}/en/`]

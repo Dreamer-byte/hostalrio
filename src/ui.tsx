@@ -1,7 +1,8 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode, TouchEvent } from 'react'
 import { useInView } from 'motion/react'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { advanceCarouselIndex, clampCarouselIndex } from './carousel'
 import { hotel, inquiry, pageLink, whatsapp, type Language } from './hotel'
 
 export const LanguageContext = createContext<Language>('es')
@@ -76,12 +77,18 @@ export function Reveal({ children, className, delay = 0 }: {
 }
 
 export function useCarousel(length: number, start = 0) {
-  const [index, setIndex] = useState(start)
+  const count = Math.max(0, length)
+  const [storedIndex, setIndex] = useState(() => clampCarouselIndex(start, count))
   const touch = useRef<[number, number] | null>(null)
-  const step = (direction: number) => setIndex((i) => (i + direction + length) % length)
+  const index = clampCarouselIndex(storedIndex, count)
+  useEffect(() => setIndex((current) => clampCarouselIndex(current, count)), [count])
+  const step = useCallback((direction: number) => {
+    if (count < 2) return
+    setIndex((current) => advanceCarouselIndex(current, direction, count))
+  }, [count])
   const handlers = {
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (count > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault()
         step(event.key === 'ArrowLeft' ? -1 : 1)
       }
@@ -95,15 +102,16 @@ export function useCarousel(length: number, start = 0) {
       const dx = event.changedTouches[0].clientX - touch.current[0]
       const dy = event.changedTouches[0].clientY - touch.current[1]
       touch.current = null
-      if (Math.abs(dx) > 48 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(dx > 0 ? -1 : 1)
+      if (count > 1 && Math.abs(dx) > 48 && Math.abs(dx) > 1.6 * Math.abs(dy)) step(dx > 0 ? -1 : 1)
     },
   }
-  return { index, length, step, handlers }
+  return { index, length: count, step, handlers }
 }
 
 type Carousel = ReturnType<typeof useCarousel>
 
 export function SlideCount({ index, length }: Carousel) {
+  if (length < 2) return null
   return (
     <div className="slide-count" aria-hidden="true">
       <span>{String(index + 1).padStart(2, '0')}</span>
@@ -116,6 +124,7 @@ export function SlideCount({ index, length }: Carousel) {
 export function SlideButtons({ slider, reviews = false }: { slider: Carousel; reviews?: boolean }) {
   const es = useLanguage() === 'es'
   const subject = reviews ? (es ? 'Opinión' : 'review') : (es ? 'Imagen' : 'image')
+  if (slider.length < 2) return null
   return (
     <div className="slide-buttons flex items-center gap-3">
       <button type="button" className="circle-button" aria-label={es ? `${subject} anterior` : `Previous ${subject}`} onClick={() => slider.step(-1)}>

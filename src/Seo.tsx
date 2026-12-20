@@ -1,27 +1,27 @@
-import { hotel, questions, rooms, type Language } from './hotel'
+import { curatedPhotos, hotel, questions, routePath, type Language } from './hotel'
 
 const metadata = {
   es: {
-    title: 'Hostal y Restaurante El Río en León, Nicaragua',
-    description: 'Hospédate en El Río, a 10 minutos a pie del centro de León, Nicaragua. Habitaciones privadas y compartidas, piscina y restaurante. Reserva por WhatsApp.',
+    title: 'El Río | Hostal con piscina en León, Nicaragua',
+    description: 'Descubre El Río en León, Nicaragua: habitaciones privadas y compartidas, piscina, jardín y gastronomía. Consulta disponibilidad.',
     locale: 'es_NI',
     imageAlt: 'El Río, hostal y restaurante en León, Nicaragua',
-    amenities: ['Piscina cubierta', 'Wi-Fi gratis', 'Jardín', 'Cocina compartida', 'Bar', 'Traslado al aeropuerto'],
+    amenities: ['Piscina cubierta', 'Jardín'],
   },
   en: {
-    title: 'Hostal El Río | Hostel & Restaurant in León, Nicaragua',
-    description: 'Stay at El Río, a 10-minute walk from the historic center of León, Nicaragua. Private rooms, dorms, a pool and a restaurant. Book directly on WhatsApp.',
+    title: 'El Río | Hostel with Pool in León, Nicaragua',
+    description: 'Stay at El Río in León, Nicaragua. Discover shared and private rooms, a pool, gardens and food. Contact us to check availability.',
     locale: 'en_US',
     imageAlt: 'El Río, hostel and restaurant in León, Nicaragua',
-    amenities: ['Covered pool', 'Free Wi-Fi', 'Garden', 'Shared kitchen', 'Bar', 'Airport shuttle'],
+    amenities: ['Covered pool', 'Garden'],
   },
 }
 
-export function Seo({ language, origin }: { language: Language; origin: string }) {
+export function Seo({ language, origin, indexable = false }: { language: Language; origin: string; indexable?: boolean }) {
   const { title, description, locale, imageAlt, amenities } = metadata[language]
   const home = `${origin}/`
-  const url = language === 'es' ? home : `${home}en/`
-  const preview = `${home}images/el-rio-leon.jpg`
+  const url = `${origin}${routePath(language)}`
+  const preview = `${home}images/pool/el-rio-pool-01-og.webp`
   const entity = `${home}#hostal`
   const schema = {
     '@context': 'https://schema.org',
@@ -35,14 +35,14 @@ export function Seo({ language, origin }: { language: Language; origin: string }
         publisher: { '@id': entity },
       },
       {
-        '@type': ['Hostel', 'Restaurant'],
+        '@type': 'Hostel',
         '@id': entity,
         url: home,
         name: hotel.name,
         logo: `${home}logo-512.png`,
         alternateName: ['Hostal El Rio', 'Hostal y Restaurante El Rio'],
         description,
-        image: ['patio', 'piscina', 'doble', 'familiar', 'plato'].map((name) => `${home}images/${name}.webp`),
+        image: curatedPhotos.filter((photo) => photo.approved).map((photo) => `${home}${photo.sources[photo.sources.length - 1].src.replace(/^\//, '')}`),
         telephone: hotel.phone,
         email: hotel.email,
         address: {
@@ -56,18 +56,8 @@ export function Seo({ language, origin }: { language: Language; origin: string }
         geo: { '@type': 'GeoCoordinates', latitude: hotel.latitude, longitude: hotel.longitude },
         hasMap: hotel.maps,
         sameAs: [hotel.facebook, hotel.travel],
-        checkinTime: '14:00:00',
-        checkoutTime: '12:00:00',
-        servesCuisine: language === 'es' ? 'Nicaragüense' : 'Nicaraguan',
-        priceRange: '$$',
+        numberOfRooms: hotel.roomCount,
         amenityFeature: amenities.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
-        containsPlace: rooms.map((room) => ({
-          '@type': 'HotelRoom',
-          name: room[language].name,
-          image: `${home}images/${room.image}.webp`,
-          bed: room[language].bed,
-          occupancy: { '@type': 'QuantitativeValue', maxValue: room.capacity },
-        })),
       },
       {
         '@type': 'FAQPage',
@@ -88,10 +78,11 @@ export function Seo({ language, origin }: { language: Language; origin: string }
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
+      <meta name="robots" content={indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow'} />
       <link rel="canonical" href={url} />
       <link rel="alternate" hrefLang="es" href={home} />
       <link rel="alternate" hrefLang="en" href={`${home}en/`} />
-      <link rel="alternate" hrefLang="x-default" href={home} />
+      <link rel="alternate" hrefLang="x-default" href={`${home}en/`} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={hotel.name} />
       <meta property="og:title" content={title} />
