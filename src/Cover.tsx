@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Globe, Menu, Pause, Play } from 'lucide-react'
 import { curatedPhotos, moreLinks, navigation, pageLink } from './hotel'
-import { Brand, Dialog, WhatsAppLink, useLanguage } from './ui'
+import { Brand, Dialog, useLanguage } from './ui'
 import { advanceCarouselIndex, shouldAutoplay } from './carousel'
 
 const heroPhotos = ['el-rio-pool-01', 'el-rio-garden-01', 'el-rio-room-general-01', 'el-rio-food-01']
@@ -150,14 +150,16 @@ export function Header({ reserve }: { reserve: () => void }) {
         <Dialog className="menu-dialog" label={label} close={closeMenu}>
           <Brand onClick={closeMenu} />
           <nav aria-label={label} className="flex flex-col">{navLinks(true)}</nav>
-          <WhatsAppLink className="button-forest w-full" />
+          <button className="button button-forest w-full" type="button" onClick={() => { closeMenu(); reserve() }}>
+            {es ? 'Consultar estancia' : 'Ask about a stay'}
+          </button>
         </Dialog>
       )}
     </header>
   )
 }
 
-export function Hero() {
+export function Hero({ reserve }: { reserve: () => void }) {
   const lang = useLanguage()
   const es = lang === 'es'
   const section = useRef<HTMLElement>(null)
@@ -248,9 +250,9 @@ export function Hero() {
               : 'Private and shared rooms, a pool, garden and food in León.'}
           </p>
           <div className="hero-actions enter flex">
-            <a className="button button-gold" href={pageLink(lang, 'reserva')}>
-              {es ? 'Consultar estancia' : 'Book your stay'} <ArrowDown size={18} />
-            </a>
+            <button className="button button-gold" type="button" onClick={reserve}>
+              {es ? 'Consultar estancia' : 'Ask about a stay'} <ArrowUpRight size={18} />
+            </button>
             <a href={pageLink(lang, 'habitaciones')} className="button button-glass">
               {es ? 'Ver habitaciones' : 'Explore rooms'} <ArrowDown size={18} />
             </a>

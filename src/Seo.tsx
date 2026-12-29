@@ -3,7 +3,7 @@ import { curatedPhotos, hotel, questions, routePath, type Language } from './hot
 const metadata = {
   es: {
     title: 'El Río | Hostal con piscina en León, Nicaragua',
-    description: 'Descubre El Río en León, Nicaragua: habitaciones privadas y compartidas, piscina, jardín y gastronomía. Consulta disponibilidad.',
+    description: 'Conoce El Río en León, Nicaragua: habitaciones privadas y compartidas, piscina, jardín, comida y bebidas. Consulta disponibilidad.',
     locale: 'es_NI',
     imageAlt: 'El Río, hostal y restaurante en León, Nicaragua',
     amenities: ['Piscina cubierta', 'Jardín'],

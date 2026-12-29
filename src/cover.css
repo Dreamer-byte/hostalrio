@@ -243,7 +243,7 @@
 }
 @media (max-width: 23.5rem) {
   .nav-reserve svg { display: none; }
-  .nav-reserve { padding-inline: .75rem; }
+  .nav-reserve { display: none; }
 }
 @media (max-width: 22rem) {
   .header-inner .brand-logo { width: 2.5rem; }

@@ -44,12 +44,14 @@ try {
 }
 
 const distRoot = resolve('dist')
-const sourcePhotoBank = resolve(distRoot, 'imagenes nuevas')
-if (!sourcePhotoBank.startsWith(`${distRoot}${sep}`) || basename(sourcePhotoBank) !== 'imagenes nuevas') {
-  throw new Error('Refusing to remove a path outside the copied F09 photo bank in dist/.')
+for (const folder of ['imagenes nuevas', 'imagenes nuevas 2']) {
+  const sourcePhotoBank = resolve(distRoot, folder)
+  if (!sourcePhotoBank.startsWith(`${distRoot}${sep}`) || basename(sourcePhotoBank) !== folder) {
+    throw new Error('Refusing to remove a path outside the copied photo bank in dist/.')
+  }
+  await rm(sourcePhotoBank, { recursive: true, force: true })
+  console.log(`Excluded the original ${folder} photo bank from dist.`)
 }
-await rm(sourcePhotoBank, { recursive: true, force: true })
-console.log('Excluded the original F09 photo bank from dist.')
 
 if (origin) {
   const pages = [`${origin}/`, `${origin}/en/`]

@@ -3,14 +3,16 @@ import { ArrowUp, ArrowUpRight, MapPin } from 'lucide-react'
 import { Header, Hero } from './Cover'
 import { Amenities, FAQ, Rooms } from './Stay'
 import { Discover, ExploreLeon, Pillars, PoolGarden } from './Experience'
-import { GallerySection, type GalleryFilter } from './Gallery'
-import { BookingBar } from './Reservation'
-import { Brand, LanguageContext, Reveal, WhatsAppLink, useLanguage } from './ui'
+import { GallerySection } from './Gallery'
+import { BookingBar, BookingDialog } from './Reservation'
+import { useBookingInquiry } from './useBookingInquiry'
+import { Brand, Dialog, LanguageContext, Reveal, WhatsAppLink, useLanguage } from './ui'
 import { hotel, moreLinks, navigation, pageLink, type Language, type Room } from './hotel'
 
-function Restaurant({ onSelectPhotos }: { onSelectPhotos: (filter: GalleryFilter) => void }) {
+function Restaurant() {
   const lang = useLanguage()
   const es = lang === 'es'
+  const [photoOpen, setPhotoOpen] = useState(false)
   return (
     <section id="restaurante" className="restaurant" aria-labelledby="restaurant-title">
       <div className="page-width">
@@ -21,8 +23,8 @@ function Restaurant({ onSelectPhotos }: { onSelectPhotos: (filter: GalleryFilter
           </h2>
           <p className="description">
             {es
-              ? 'Durante tu visita a León, puedes preguntar al hostal por la oferta actual de comida y bebidas. El restaurante y bar forman parte de la experiencia de El Río; los platos, bebidas y horarios pueden variar. Escríbenos directamente para confirmar qué está disponible. También puedes explorar las fotos del espacio y la comida.'
-              : 'During your visit to León, you can ask the hostel about its current food and drink offer. The restaurant and bar are part of the El Río experience; dishes, drinks and hours may vary. Message us directly to confirm what is available. You can also browse photos of the food and space.'}
+              ? 'Comida y bebidas para acompañar tu estancia. Consulta directamente qué hay disponible y en qué horario durante tu visita.'
+              : 'Food and drinks during your stay. Ask us what is available and when it is served during your visit.'}
           </p>
           <WhatsAppLink
             message={es
@@ -31,12 +33,20 @@ function Restaurant({ onSelectPhotos }: { onSelectPhotos: (filter: GalleryFilter
           >
             {es ? 'Consultar comida y bebidas' : 'Ask about food and drinks'}
           </WhatsAppLink>
-          <a className="text-link restaurant-gallery-link" href="#galeria" onClick={() => onSelectPhotos('food')}>
-            {es ? 'Ver fotos de comida' : 'View food photos'} <ArrowUpRight size={18} />
-          </a>
+          <button className="text-link restaurant-gallery-link" type="button" onClick={() => setPhotoOpen(true)}>
+            {es ? 'Ampliar foto' : 'Enlarge photo'} <ArrowUpRight size={18} />
+          </button>
         </Reveal>
       </div>
       <img className="feature-scene" src="/images/food/el-rio-food-01-960.webp" width="960" height="1280" alt={lang === 'es' ? 'Hamburguesas y bebidas servidas en El Río' : 'Burgers and drinks served at El Río'} loading="lazy" decoding="async" />
+      {photoOpen && (
+        <Dialog className="room-dialog" label={es ? 'Foto de comida en El Río' : 'Food photo at El Río'} close={() => setPhotoOpen(false)}>
+          <figure>
+            <img src="/images/food/el-rio-food-01-960.webp" width="960" height="1280" alt={es ? 'Hamburguesas y bebidas servidas en El Río' : 'Burgers and drinks served at El Río'} />
+            <figcaption>{es ? 'Comida y bebidas en El Río' : 'Food and drinks at El Río'}</figcaption>
+          </figure>
+        </Dialog>
+      )}
     </section>
   )
 }
@@ -67,11 +77,19 @@ function Location() {
           </a>
         </Reveal>
       </div>
+      <div className="page-width location-map">
+        <iframe
+          title={es ? 'Mapa de la ubicación de Hostal El Río en León' : 'Map showing Hostal El Río in León'}
+          src={`https://maps.google.com/maps?q=${hotel.latitude}%2C${hotel.longitude}&z=16&output=embed`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
     </section>
   )
 }
 
-function Invitation() {
+function Invitation({ reserve }: { reserve: () => void }) {
   const es = useLanguage() === 'es'
   return (
     <section className="invitation relative isolate text-center" aria-labelledby="invitation-title">
@@ -88,9 +106,9 @@ function Invitation() {
         />
         <h2 id="invitation-title">{es ? <>¿Nos vemos en <em>León?</em></> : <>See you in <em>León?</em></>}</h2>
         <p>{es ? 'Escríbenos para consultar disponibilidad para tu estancia.' : 'Message us to ask about availability for your stay.'}</p>
-        <a className="button button-gold" href={pageLink(es ? 'es' : 'en', 'reserva')}>
-          {es ? 'Consultar estancia' : 'Book your stay'} <ArrowUpRight size={18} />
-        </a>
+        <button className="button button-gold" type="button" onClick={reserve}>
+          {es ? 'Consultar estancia' : 'Ask about a stay'} <ArrowUpRight size={18} />
+        </button>
       </Reveal>
     </section>
   )
@@ -136,11 +154,11 @@ function Footer() {
 }
 
 export default function App({ language = 'es' }: { language?: Language }) {
-  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all')
-  const [selectedRoomId, setSelectedRoomId] = useState<Room['id'] | null>(null)
+  const inquiry = useBookingInquiry(language)
+  const [bookingOpen, setBookingOpen] = useState(false)
   const reserve = (room: Room | null = null) => {
-    setSelectedRoomId(room?.id ?? null)
-    window.location.hash = 'reserva'
+    inquiry.setRoomId(room?.id ?? null)
+    setBookingOpen(true)
   }
 
   useEffect(() => {
@@ -154,27 +172,22 @@ export default function App({ language = 'es' }: { language?: Language }) {
       <a className="skip-link" href={pageLink(language, 'contenido')}>{language === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
       <Header reserve={() => reserve()} />
       <main id="contenido" tabIndex={-1}>
-        <Hero />
-        <BookingBar roomId={selectedRoomId} onRoomChange={setSelectedRoomId} />
+        <Hero reserve={() => reserve()} />
+        <BookingBar inquiry={inquiry} />
+        <GallerySection />
         <Discover />
         <Pillars />
-        <Rooms
-          reserve={reserve}
-          showPhotos={() => {
-            setGalleryFilter('stay')
-            window.location.hash = 'galeria'
-          }}
-        />
-        <PoolGarden onSelectCategory={setGalleryFilter} />
-        <Restaurant onSelectPhotos={setGalleryFilter} />
-        <GallerySection filter={galleryFilter} onFilterChange={setGalleryFilter} />
+        <Rooms reserve={reserve} />
+        <PoolGarden />
+        <Restaurant />
         <Amenities />
         <ExploreLeon />
         <Location />
         <FAQ />
-        <Invitation />
+        <Invitation reserve={() => reserve()} />
       </main>
       <Footer />
+      {bookingOpen && <BookingDialog inquiry={inquiry} close={() => setBookingOpen(false)} />}
     </LanguageContext.Provider>
   )
 }

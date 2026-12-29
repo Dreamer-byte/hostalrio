@@ -61,6 +61,12 @@ try {
 } catch (error) {
   if (error.code !== 'ENOENT') throw error
 }
+try {
+  await stat('dist/imagenes nuevas 2')
+  throw new Error('Original guest photos must not be included in dist/.')
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error
+}
 for (const asset of [
   'dist/images/pool/el-rio-pool-01-480.webp',
   'dist/images/pool/el-rio-pool-01-960.webp',
@@ -69,5 +75,8 @@ for (const asset of [
   'dist/images/food/el-rio-food-01-480.webp',
   'dist/images/stay/general/el-rio-room-general-01-480.webp',
   'dist/images/life/el-rio-common-area-01-480.webp',
+  'dist/images/editorial/el-rio-guest-pool-360.webp',
+  'dist/images/editorial/el-rio-guest-pool-720.webp',
+  'dist/images/editorial/el-rio-room-detail-360.webp',
 ]) await stat(asset)
 console.log('Build verification passed: Spanish and English HTML, metadata, prerendered content, and static error page are present.')

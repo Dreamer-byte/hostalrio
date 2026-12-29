@@ -41,6 +41,7 @@
   --color-water-blue: #b9dde0;
   --color-paper: var(--color-white);
   --color-gold: var(--color-sun-yellow);
+  --color-gold-on-forest: #e2c96c;
   --color-brass: var(--color-forest);
   --color-line: #28594333;
   --ease-out-silk: cubic-bezier(.2, .68, .28, 1);
