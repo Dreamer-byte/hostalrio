@@ -123,7 +123,7 @@ export const curatedPhotos: CuratedPhoto[] = [
       { src: '/images/stay/general/el-rio-room-general-01-1600.webp', width: 1600, height: 1066, mime: 'image/webp' },
     ],
     thumbnailSrc: '/images/stay/general/el-rio-room-general-01-480.webp',
-    alt: { es: 'Habitación del hostal; tipo sin confirmar', en: 'Hostel room; room type not confirmed' },
+    alt: { es: 'Habitación preparada en El Río', en: 'A prepared room at El Río' },
     featured: false, order: 5, sourceRef: 'F09: public/imagenes nuevas/habitacion 6.jpeg', approved: true,
   },
   {
@@ -135,6 +135,76 @@ export const curatedPhotos: CuratedPhoto[] = [
     thumbnailSrc: '/images/life/el-rio-common-area-01-480.webp',
     alt: { es: 'Pasillo con azulejos y zona para sentarse en El Río', en: 'Tiled corridor and seating area at El Río' },
     featured: false, order: 6, sourceRef: 'F09: public/imagenes nuevas/pasillo.jpeg', approved: true,
+  },
+  {
+    id: 'el-rio-guest-pool', category: 'pool',
+    sources: [
+      { src: '/images/editorial/el-rio-guest-pool-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-guest-pool-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-guest-pool-360.webp',
+    alt: { es: 'Huéspedes disfrutando de la piscina de El Río', en: 'Guests enjoying the pool at El Río' },
+    featured: false, order: 7, sourceRef: 'Cliente: huespen en picina.jpeg', approved: true,
+  },
+  {
+    id: 'el-rio-guest-garden', category: 'garden',
+    sources: [
+      { src: '/images/editorial/el-rio-guest-garden-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-guest-garden-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-guest-garden-360.webp',
+    alt: { es: 'Huésped descansando entre las plantas del jardín', en: 'Guest relaxing among the garden plants' },
+    featured: false, order: 8, sourceRef: 'Cliente: husped-area de jardin.jpeg', approved: true,
+  },
+  {
+    id: 'el-rio-guest-food', category: 'food',
+    sources: [
+      { src: '/images/editorial/el-rio-guest-food-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-guest-food-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-guest-food-360.webp',
+    alt: { es: 'Dos huéspedes compartiendo un momento en la zona de comida', en: 'Two guests spending time in the food area' },
+    featured: false, order: 9, sourceRef: 'Cliente: huesped-disfrutando.jpeg', approved: true,
+  },
+  {
+    id: 'el-rio-drink', category: 'food',
+    sources: [
+      { src: '/images/editorial/el-rio-drink-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-drink-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-drink-360.webp',
+    alt: { es: 'Bebida servida en El Río', en: 'A drink served at El Río' },
+    featured: false, order: 10, sourceRef: 'Cliente: bebida.jpeg', approved: true,
+  },
+  {
+    id: 'el-rio-room-detail', category: 'stay',
+    sources: [
+      { src: '/images/editorial/el-rio-room-detail-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-room-detail-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-room-detail-360.webp',
+    alt: { es: 'Cama preparada en una habitación de El Río', en: 'A made bed in a room at El Río' },
+    featured: false, order: 11, sourceRef: 'Cliente: WhatsApp Image 2026-12-21 at 8.32.03 AM.jpeg; tipo de habitación sin identificar', approved: true,
+  },
+  {
+    id: 'el-rio-table-tennis', category: 'life',
+    sources: [
+      { src: '/images/editorial/el-rio-table-tennis-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-table-tennis-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-table-tennis-360.webp',
+    alt: { es: 'Mesa de ping-pong en un espacio compartido de El Río', en: 'Table tennis in a shared space at El Río' },
+    featured: false, order: 12, sourceRef: 'Cliente: WhatsApp Image 2026-12-21 at 8.32.04 AM.jpeg', approved: true,
+  },
+  {
+    id: 'el-rio-garden-walk', category: 'garden',
+    sources: [
+      { src: '/images/editorial/el-rio-garden-walk-360.webp', width: 360, height: 640, mime: 'image/webp' },
+      { src: '/images/editorial/el-rio-garden-walk-720.webp', width: 720, height: 1280, mime: 'image/webp' },
+    ],
+    thumbnailSrc: '/images/editorial/el-rio-garden-walk-360.webp',
+    alt: { es: 'Pasillo rodeado de plantas en El Río', en: 'Plant-lined walkway at El Río' },
+    featured: false, order: 13, sourceRef: 'Cliente: WhatsApp Image 2026-12-21 at 8.32.08 AM.jpeg', approved: true,
   },
 ]
 

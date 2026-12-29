@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, Camera, Leaf, Plus, UsersRound, Utensils, Waves } from 'lucide-react'
 import { hotel, photos, questions, rooms, type Photo, type Room } from './hotel'
-import { Reveal, useLanguage } from './ui'
+import { Dialog, Reveal, useLanguage } from './ui'
 
 function Thumbnail({ photo }: { photo: Photo }) {
   const lang = useLanguage()
@@ -25,12 +25,12 @@ function Thumbnail({ photo }: { photo: Photo }) {
   )
 }
 
-export function Rooms({ reserve, showPhotos }: {
+export function Rooms({ reserve }: {
   reserve: (room: Room) => void
-  showPhotos: () => void
 }) {
   const lang = useLanguage()
   const es = lang === 'es'
+  const [openRoom, setOpenRoom] = useState<Room | null>(null)
 
   return (
     <section id="habitaciones" className="page-width section-space" aria-labelledby="rooms-title">
@@ -46,7 +46,10 @@ export function Rooms({ reserve, showPhotos }: {
           <Reveal key={room.id} delay={index * 80}>
               <article className="room">
               <div className="room-image">
-                <Thumbnail photo={room.image} />
+                <button className="room-image-button" type="button" onClick={() => setOpenRoom(room)} aria-label={`${es ? 'Ampliar foto de' : 'Enlarge photo of'} ${room[lang].name}`}>
+                  <Thumbnail photo={room.image} />
+                  <span><Camera size={18} aria-hidden="true" /> {es ? 'Ampliar foto' : 'Enlarge photo'}</span>
+                </button>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <h3>{room[lang].name}</h3>
@@ -58,8 +61,8 @@ export function Rooms({ reserve, showPhotos }: {
               </p>
               <p className="description">{room[lang].description}</p>
               <div className="room-actions">
-                <button className="room-photo-link" type="button" onClick={showPhotos}>
-                  <Camera size={17} aria-hidden="true" /> {es ? 'Ver fotos de alojamiento' : 'View stay photos'}
+                <button className="room-photo-link" type="button" onClick={() => setOpenRoom(room)}>
+                  <Camera size={17} aria-hidden="true" /> {es ? 'Ampliar foto' : 'Enlarge photo'}
                 </button>
                 <button className="button button-forest" type="button" onClick={() => reserve(room)}>
                   {es ? 'Consultar disponibilidad' : 'Ask about availability'}
@@ -69,6 +72,14 @@ export function Rooms({ reserve, showPhotos }: {
           </Reveal>
         ))}
       </div>
+      {openRoom && (
+        <Dialog className="room-dialog" label={es ? `Foto de ${openRoom[lang].name}` : `Photo of ${openRoom[lang].name}`} close={() => setOpenRoom(null)}>
+          <figure>
+            <img src={`/images/${openRoom.image}.webp`} alt={photos[openRoom.image][lang]} />
+            <figcaption>{openRoom[lang].name}</figcaption>
+          </figure>
+        </Dialog>
+      )}
     </section>
   )
 }
@@ -90,9 +101,6 @@ export function Amenities() {
           <li><UsersRound size={19} aria-hidden="true" />{es ? 'Áreas compartidas' : 'Shared spaces'}</li>
           <li><Utensils size={19} aria-hidden="true" />{es ? 'Restaurante y bar' : 'Restaurant and bar'}</li>
         </ul>
-        <div className="amenities-actions">
-          <a className="button button-outline" href="#galeria">{es ? 'Explorar fotos' : 'Explore photos'}</a>
-        </div>
       </div>
     </section>
   )

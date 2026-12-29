@@ -1,55 +1,72 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Pause, Play } from 'lucide-react'
-import { curatedPhotos, type CuratedPhoto, type PhotoCategory } from './hotel'
+import { Pause, Play } from 'lucide-react'
+import { curatedPhotos, type CuratedPhoto } from './hotel'
 import { shouldAutoplay } from './carousel'
 import { Dialog, Reveal, SlideButtons, SlideCount, useCarousel, useLanguage } from './ui'
 import './gallery.css'
 
-export type GalleryFilter = PhotoCategory | 'all'
+const findPhoto = (id: string) => curatedPhotos.find((photo) => photo.id === id && photo.approved)!
 
-const categories: { id: GalleryFilter; es: string; en: string }[] = [
-  { id: 'all', es: 'Todas', en: 'All' },
-  { id: 'stay', es: 'Alojamiento', en: 'Stay' },
-  { id: 'pool', es: 'Piscina', en: 'Pool' },
-  { id: 'garden', es: 'Jardín', en: 'Garden' },
-  { id: 'food', es: 'Comida', en: 'Food' },
-  { id: 'life', es: 'Espacios', en: 'Spaces' },
+const propertyPhoto = findPhoto('el-rio-pool-01')
+const guestMoments = [
+  findPhoto('el-rio-guest-pool'),
+  findPhoto('el-rio-guest-garden'),
+  findPhoto('el-rio-guest-food'),
 ]
+const detailPhotos = [
+  findPhoto('el-rio-room-general-01'),
+  findPhoto('el-rio-garden-01'),
+  findPhoto('el-rio-food-01'),
+  findPhoto('el-rio-drink'),
+  findPhoto('el-rio-room-detail'),
+  findPhoto('el-rio-table-tennis'),
+  findPhoto('el-rio-garden-walk'),
+  findPhoto('el-rio-facade-01'),
+]
+const galleryPhotos = [propertyPhoto, ...guestMoments, ...detailPhotos]
 
-const approvedPhotos = curatedPhotos.filter((photo) => photo.approved)
+const captions: Record<string, { es: string; en: string }> = {
+  'el-rio-pool-01': { es: 'La piscina', en: 'The pool' },
+  'el-rio-guest-pool': { es: 'Junto al agua', en: 'By the water' },
+  'el-rio-guest-garden': { es: 'Tiempo en el jardín', en: 'Time in the garden' },
+  'el-rio-guest-food': { es: 'Un momento para compartir', en: 'Time together' },
+  'el-rio-room-general-01': { es: 'Descansa en El Río', en: 'Stay at El Río' },
+  'el-rio-garden-01': { es: 'Un lugar para descansar', en: 'A place to unwind' },
+  'el-rio-food-01': { es: 'Comida y bebidas', en: 'Food and drinks' },
+  'el-rio-drink': { es: 'Algo fresco', en: 'Something refreshing' },
+  'el-rio-room-detail': { es: 'Detalles de la estancia', en: 'A room detail' },
+  'el-rio-table-tennis': { es: 'Espacios para compartir', en: 'Shared spaces' },
+  'el-rio-garden-walk': { es: 'Entre plantas', en: 'Among the plants' },
+  'el-rio-facade-01': { es: 'Llegar a El Río', en: 'Arriving at El Río' },
+}
 
-function Thumbnail({ photo, onOpen }: { photo: CuratedPhoto; onOpen: () => void }) {
+function GalleryImage({ photo, eager = false, sizes = '(min-width: 64rem) 23vw, (min-width: 40rem) 32vw, 45vw' }: { photo: CuratedPhoto; eager?: boolean; sizes?: string }) {
   const language = useLanguage()
-  const sources = [...photo.sources].sort((a, b) => a.width - b.width)
-  const largest = sources[sources.length - 1]
-
+  const largest = photo.sources.at(-1)!
   return (
-    <button className="gallery-thumbnail" type="button" onClick={onOpen} aria-label={`${language === 'es' ? 'Ampliar foto' : 'Open photo'}: ${photo.alt[language]}`}>
-      <img
-        src={photo.thumbnailSrc}
-        srcSet={sources.map((source) => `${source.src} ${source.width}w`).join(', ')}
-        sizes="(min-width: 64rem) 28vw, (min-width: 40rem) 44vw, 90vw"
-        width={largest.width}
-        height={largest.height}
-        alt={photo.alt[language]}
-        loading="lazy"
-        decoding="async"
-      />
-      <span>{photo.alt[language]} <ArrowUpRight size={18} aria-hidden="true" /></span>
-    </button>
+    <img
+      src={photo.thumbnailSrc}
+      srcSet={photo.sources.map((source) => `${source.src} ${source.width}w`).join(', ')}
+      sizes={sizes}
+      width={largest.width}
+      height={largest.height}
+      alt={photo.alt[language]}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
   )
 }
 
-function GalleryLightbox({ photos, start, close }: { photos: CuratedPhoto[]; start: number; close: () => void }) {
+function GalleryLightbox({ start, close }: { start: number; close: () => void }) {
   const language = useLanguage()
-  const slider = useCarousel(photos.length, start)
-  const photo = photos[slider.index]
-  if (!photo) return null
+  const slider = useCarousel(galleryPhotos.length, start)
+  const photo = galleryPhotos[slider.index]
+  const largest = photo.sources.at(-1)!
 
   return (
-    <Dialog className="gallery-dialog" label={language === 'es' ? 'Galería de El Río' : 'El Río gallery'} close={close} onKeyDown={slider.handlers.onKeyDown}>
+    <Dialog className="gallery-dialog" label={language === 'es' ? 'Fotos de El Río' : 'Photos of El Río'} close={close} onKeyDown={slider.handlers.onKeyDown}>
       <figure onTouchStart={slider.handlers.onTouchStart} onTouchEnd={slider.handlers.onTouchEnd}>
-        <img key={photo.id} src={photo.sources[photo.sources.length - 1].src} alt={photo.alt[language]} />
+        <img key={photo.id} src={largest.src} width={largest.width} height={largest.height} alt={photo.alt[language]} />
         <figcaption aria-live="polite" aria-atomic="true">{photo.alt[language]}</figcaption>
       </figure>
       <div className="gallery-actions">
@@ -60,10 +77,7 @@ function GalleryLightbox({ photos, start, close }: { photos: CuratedPhoto[]; sta
   )
 }
 
-export function GallerySection({ filter, onFilterChange }: {
-  filter: GalleryFilter
-  onFilterChange: (filter: GalleryFilter) => void
-}) {
+export function GallerySection() {
   const language = useLanguage()
   const es = language === 'es'
   const section = useRef<HTMLElement>(null)
@@ -71,21 +85,14 @@ export function GallerySection({ filter, onFilterChange }: {
   const [pageVisible, setPageVisible] = useState(true)
   const [paused, setPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const [visibleCount, setVisibleCount] = useState(4)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const featured = approvedPhotos.filter((photo) => photo.featured).sort((a, b) => a.order - b.order)
-  const slider = useCarousel(featured.length)
-  const current = featured[slider.index]
-  const selected = approvedPhotos.filter((photo) => filter === 'all' || photo.category === filter)
-  const canAutoplay = shouldAutoplay(featured.length, isVisible, pageVisible, paused, reducedMotion)
+  const slider = useCarousel(guestMoments.length)
+  const current = guestMoments[slider.index]
+  const canAutoplay = shouldAutoplay(guestMoments.length, isVisible, pageVisible, paused, reducedMotion)
 
   useEffect(() => {
     const element = section.current
-    if (!element) return
-    if (!('IntersectionObserver' in window)) {
-      setIsVisible(true)
-      return
-    }
+    if (!element || !('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: .25 })
     observer.observe(element)
     return () => observer.disconnect()
@@ -108,15 +115,13 @@ export function GallerySection({ filter, onFilterChange }: {
 
   useEffect(() => {
     if (!canAutoplay) return
-    const timer = window.setInterval(() => slider.step(1), 4500)
+    const timer = window.setInterval(() => slider.step(1), 3800)
     return () => window.clearInterval(timer)
   }, [canAutoplay, slider.step])
 
-  useEffect(() => setVisibleCount(4), [filter])
-
   function openPhoto(photo: CuratedPhoto) {
     setPaused(true)
-    setLightboxIndex(approvedPhotos.findIndex((item) => item.id === photo.id))
+    setLightboxIndex(galleryPhotos.findIndex((item) => item.id === photo.id))
   }
 
   return (
@@ -124,50 +129,50 @@ export function GallerySection({ filter, onFilterChange }: {
       <div className="page-width">
         <Reveal className="gallery-heading">
           <div>
-            <p className="eyebrow">{es ? 'Momentos en El Río' : 'Moments at El Río'}</p>
-            <h2 id="gallery-title">{es ? <>Mira a tu <em>alrededor</em></> : <>Look <em>around</em></>}</h2>
+            <p className="eyebrow">{es ? 'El Río en imágenes' : 'El Río in pictures'}</p>
+            <h2 id="gallery-title">{es ? <>Conoce el lugar. <em>Vive el momento.</em></> : <>See the place. <em>Feel the moment.</em></>}</h2>
           </div>
-          {featured.length > 1 && (
-            <button className="gallery-pause" type="button" aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
-              {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
-              {paused ? (es ? 'Reanudar' : 'Play') : (es ? 'Pausar' : 'Pause')}
-            </button>
-          )}
+          <p>{es
+            ? 'Habitaciones, piscina, jardín y comida: descubre los espacios y a quienes disfrutan de ellos.'
+            : 'Rooms, pool, garden and food: see the spaces and the people enjoying them.'}</p>
         </Reveal>
 
-        {current && (
-          <div className="gallery-feature" onKeyDown={slider.handlers.onKeyDown} onTouchStart={slider.handlers.onTouchStart} onTouchEnd={slider.handlers.onTouchEnd} onPointerDown={() => setPaused(true)}>
-            <button className="gallery-feature-image" type="button" onClick={() => openPhoto(current)} aria-label={`${es ? 'Abrir foto' : 'Open photo'}: ${current.alt[language]}`}>
-              <img src={current.sources[current.sources.length - 1].src} width={current.sources.at(-1)?.width} height={current.sources.at(-1)?.height} alt={current.alt[language]} loading="lazy" decoding="async" />
+        <div className="gallery-story">
+          <button className="gallery-story-property" type="button" onClick={() => openPhoto(propertyPhoto)} aria-label={`${es ? 'Ampliar' : 'Enlarge'}: ${propertyPhoto.alt[language]}`}>
+            <GalleryImage photo={propertyPhoto} eager sizes="(min-width: 64rem) 60vw, (min-width: 40rem) 55vw, 90vw" />
+            <span>{es ? 'El lugar' : 'The place'}</span>
+          </button>
+          <div className="gallery-story-guests" onKeyDown={slider.handlers.onKeyDown} onTouchStart={slider.handlers.onTouchStart} onTouchEnd={slider.handlers.onTouchEnd} onPointerDown={() => setPaused(true)}>
+            <button className="gallery-guest-photo" type="button" onClick={() => openPhoto(current)} aria-label={`${es ? 'Ampliar' : 'Enlarge'}: ${current.alt[language]}`}>
+              <GalleryImage key={current.id} photo={current} eager sizes="(min-width: 64rem) 31vw, (min-width: 40rem) 36vw, 90vw" />
             </button>
-            <div className="gallery-feature-caption">
-              <p>{current.alt[language]}</p>
-              <div><SlideCount {...slider} /><SlideButtons slider={slider} /></div>
+            <div className="gallery-guest-controls">
+              <span aria-live="polite">{captions[current.id][language]}</span>
+              <div>
+                <SlideCount {...slider} />
+                <SlideButtons slider={slider} />
+                <button className="gallery-pause" type="button" aria-pressed={paused} onClick={() => setPaused((value) => !value)} aria-label={paused ? (es ? 'Reanudar fotos' : 'Resume photos') : (es ? 'Pausar fotos' : 'Pause photos')}>
+                  {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
           </div>
-        )}
+        </div>
 
-        <div className="gallery-filter" role="group" aria-label={es ? 'Filtrar fotos' : 'Filter photos'}>
-          {categories.map((category) => (
-            <button key={category.id} type="button" aria-pressed={filter === category.id} onClick={() => { setPaused(true); onFilterChange(category.id) }}>
-              {category[language]}
+        <div className="gallery-details-heading">
+          <h3>{es ? 'Más de El Río' : 'More of El Río'}</h3>
+          <p>{es ? 'Una mirada a los espacios y pequeños detalles.' : 'A closer look at the spaces and details.'}</p>
+        </div>
+        <div className="gallery-grid">
+          {detailPhotos.map((photo) => (
+            <button className="gallery-tile" key={photo.id} type="button" onClick={() => openPhoto(photo)} aria-label={`${es ? 'Ampliar' : 'Enlarge'}: ${photo.alt[language]}`}>
+              <GalleryImage photo={photo} />
+              <span>{captions[photo.id][language]}</span>
             </button>
           ))}
         </div>
-        {selected.length > 0 ? (
-          <div className="gallery-grid">
-            {selected.slice(0, visibleCount).map((photo) => <Thumbnail key={photo.id} photo={photo} onOpen={() => openPhoto(photo)} />)}
-          </div>
-        ) : (
-          <p className="gallery-empty">{es ? 'Estamos preparando más fotos para esta categoría.' : 'More photos for this category are being prepared.'}</p>
-        )}
-        {selected.length > visibleCount && (
-          <button className="button button-outline gallery-more" type="button" onClick={() => setVisibleCount((count) => count + 4)}>
-            {es ? 'Ver más fotos' : 'Load more photos'}
-          </button>
-        )}
       </div>
-      {lightboxIndex !== null && approvedPhotos[lightboxIndex] && <GalleryLightbox photos={approvedPhotos} start={lightboxIndex} close={() => setLightboxIndex(null)} />}
+      {lightboxIndex !== null && <GalleryLightbox start={lightboxIndex} close={() => setLightboxIndex(null)} />}
     </section>
   )
 }
